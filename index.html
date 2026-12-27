@@ -124,7 +124,9 @@ textarea.campo{resize:vertical;min-height:70px}
         <option value="common">Personales y de empresa</option>
         <option value="consumers">Solo personales (Outlook, Hotmail)</option>
         <option value="organizations">Solo de empresa (Microsoft 365)</option>
+        <option value="otro">Solo una empresa (ID del directorio)</option>
       </select>
+      <input id="ms-dir" class="campo hidden" placeholder="ID del directorio (tenant ID) que te da TI" maxlength="60" autocomplete="off" spellcheck="false" style="margin-top:8px">
     </div>
   </main>
   <div class="barra"><div><span id="estado"></span><button id="btn-guardar" class="boton osc" type="button">Guardar y mandar</button></div></div>
@@ -150,6 +152,7 @@ textarea.campo{resize:vertical;min-height:70px}
     msClientId: '',
     msTenant: 'common'
   };
+  const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const TIPOS = { texto: 'Texto', si_no: 'Sí / No', opciones: 'Opciones' };
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -167,7 +170,7 @@ textarea.campo{resize:vertical;min-height:70px}
     const e = lista(c.estados);
     if (e.length) n.estados = e.map((x) => ({ c: String(x.c || '').toUpperCase().slice(0, 4), n: String(x.n || '').slice(0, 30) })).filter((x) => x.n);
     if (typeof c.msClientId === 'string') n.msClientId = c.msClientId;
-    if (['common', 'consumers', 'organizations'].includes(c.msTenant)) n.msTenant = c.msTenant;
+    if (typeof c.msTenant === 'string' && (['common', 'consumers', 'organizations'].includes(c.msTenant) || GUID.test(c.msTenant))) n.msTenant = c.msTenant;
     n.campos = lista(c.campos).map((x) => ({ nombre: String(x.nombre || '').slice(0, 30), tipo: TIPOS[x.tipo] ? x.tipo : 'texto', opciones: lista(x.opciones).map(String), obligatorio: !!x.obligatorio })).filter((x) => x.nombre);
     return n;
   }
@@ -241,7 +244,10 @@ textarea.campo{resize:vertical;min-height:70px}
   function pintar() {
     $('anuncio').value = cfg.anuncio;
     $('ms-client').value = cfg.msClientId;
-    $('ms-tenant').value = cfg.msTenant;
+    const esGuid = GUID.test(cfg.msTenant);
+    $('ms-tenant').value = esGuid ? 'otro' : cfg.msTenant;
+    $('ms-dir').value = esGuid ? cfg.msTenant : '';
+    $('ms-dir').classList.toggle('hidden', !esGuid);
     $('turnos').innerHTML = cfg.turnos.map((t, i) => `<div class="turno">
       <input class="campo" data-t="${i}" data-k="nombre" value="${esc(t.nombre)}" maxlength="10" style="text-align:center;font-weight:800">
       <input class="campo" data-t="${i}" data-k="parte" value="${esc(t.parte)}" maxlength="20">
@@ -278,7 +284,8 @@ textarea.campo{resize:vertical;min-height:70px}
     const el = e.target;
     if (el.id === 'anuncio') { cfg.anuncio = el.value; marcar(); return; }
     if (el.id === 'ms-client') { cfg.msClientId = el.value.trim(); marcar(); return; }
-    if (el.id === 'ms-tenant') { cfg.msTenant = el.value; marcar(); return; }
+    if (el.id === 'ms-tenant') { $('ms-dir').classList.toggle('hidden', el.value !== 'otro'); cfg.msTenant = el.value === 'otro' ? $('ms-dir').value.trim() : el.value; marcar(); return; }
+    if (el.id === 'ms-dir') { cfg.msTenant = el.value.trim(); marcar(); return; }
     if (el.dataset.t != null) { const t = cfg.turnos[Number(el.dataset.t)]; t[el.dataset.k] = el.dataset.k === 'inicio' ? Number(el.value) : el.value; marcar(); return; }
     if (el.dataset.e != null) { const x = cfg.estados[Number(el.dataset.e)]; x[el.dataset.k] = el.dataset.k === 'c' ? el.value.toUpperCase() : el.value; $('prev-estados').innerHTML = cfg.estados.map((s) => `<span>${s.c ? `<b>${esc(s.c)}</b>` : ''}${esc(s.n)}</span>`).join(''); marcar(); return; }
     if (el.dataset.c != null) {
@@ -323,7 +330,8 @@ textarea.campo{resize:vertical;min-height:70px}
     if (new Set(cods).size !== cods.length) return 'Hay dos estados con el mismo código.';
     if (cfg.campos.some((c) => !c.nombre.trim())) return 'Hay un campo extra sin nombre.';
     if (cfg.campos.some((c) => c.tipo === 'opciones' && c.opciones.length < 2)) return 'Los campos de opciones ocupan al menos 2 opciones.';
-    if (cfg.msClientId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cfg.msClientId)) return 'El ID de la app de Microsoft no tiene el formato correcto.';
+    if (cfg.msClientId && !GUID.test(cfg.msClientId)) return 'El ID de la app de Microsoft no tiene el formato correcto.';
+    if ($('ms-tenant').value === 'otro' && !GUID.test(cfg.msTenant)) return 'El ID del directorio no tiene el formato correcto.';
     return '';
   }
 
