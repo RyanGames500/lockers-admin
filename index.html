@@ -114,6 +114,18 @@ textarea.campo{resize:vertical;min-height:70px}
       <div id="campos"></div>
       <button id="btn-add-campo" class="boton claro" type="button">+ Agregar campo</button>
     </div>
+
+    <div class="card">
+      <h2>OneDrive (subida automática)</h2>
+      <div class="ayuda">El ID de la app registrada en Microsoft. Con esto la app de lockers puede conectarse a OneDrive, elegir la carpeta una vez y subir sola. Si está vacío, se sigue subiendo con Compartir.</div>
+      <input id="ms-client" class="campo" placeholder="Ej: 1a2b3c4d-1234-5678-9abc-def012345678" maxlength="60" autocomplete="off" spellcheck="false">
+      <div class="ayuda" style="margin:10px 0 6px">Tipo de cuentas que pueden entrar</div>
+      <select id="ms-tenant" class="campo">
+        <option value="common">Personales y de empresa</option>
+        <option value="consumers">Solo personales (Outlook, Hotmail)</option>
+        <option value="organizations">Solo de empresa (Microsoft 365)</option>
+      </select>
+    </div>
   </main>
   <div class="barra"><div><span id="estado"></span><button id="btn-guardar" class="boton osc" type="button">Guardar y mandar</button></div></div>
 </section>
@@ -134,7 +146,9 @@ textarea.campo{resize:vertical;min-height:70px}
       { c: 'SM', n: 'Sin marchamo' }, { c: 'BD', n: 'Bisagra dañada' }, { c: '', n: 'Dañado' },
       { c: '', n: 'Con marchamo' }, { c: '', n: 'Abierto con pertenencias' }, { c: '', n: 'Vacío' }
     ],
-    campos: []
+    campos: [],
+    msClientId: '',
+    msTenant: 'common'
   };
   const TIPOS = { texto: 'Texto', si_no: 'Sí / No', opciones: 'Opciones' };
   const $ = (id) => document.getElementById(id);
@@ -152,6 +166,8 @@ textarea.campo{resize:vertical;min-height:70px}
     if (t.length) n.turnos = t.map((x) => ({ nombre: String(x.nombre || '').slice(0, 10), parte: String(x.parte || '').slice(0, 20), inicio: Math.max(0, Math.min(23, Number(x.inicio) || 0)) }));
     const e = lista(c.estados);
     if (e.length) n.estados = e.map((x) => ({ c: String(x.c || '').toUpperCase().slice(0, 4), n: String(x.n || '').slice(0, 30) })).filter((x) => x.n);
+    if (typeof c.msClientId === 'string') n.msClientId = c.msClientId;
+    if (['common', 'consumers', 'organizations'].includes(c.msTenant)) n.msTenant = c.msTenant;
     n.campos = lista(c.campos).map((x) => ({ nombre: String(x.nombre || '').slice(0, 30), tipo: TIPOS[x.tipo] ? x.tipo : 'texto', opciones: lista(x.opciones).map(String), obligatorio: !!x.obligatorio })).filter((x) => x.nombre);
     return n;
   }
@@ -224,6 +240,8 @@ textarea.campo{resize:vertical;min-height:70px}
 
   function pintar() {
     $('anuncio').value = cfg.anuncio;
+    $('ms-client').value = cfg.msClientId;
+    $('ms-tenant').value = cfg.msTenant;
     $('turnos').innerHTML = cfg.turnos.map((t, i) => `<div class="turno">
       <input class="campo" data-t="${i}" data-k="nombre" value="${esc(t.nombre)}" maxlength="10" style="text-align:center;font-weight:800">
       <input class="campo" data-t="${i}" data-k="parte" value="${esc(t.parte)}" maxlength="20">
@@ -259,6 +277,8 @@ textarea.campo{resize:vertical;min-height:70px}
   document.addEventListener('input', (e) => {
     const el = e.target;
     if (el.id === 'anuncio') { cfg.anuncio = el.value; marcar(); return; }
+    if (el.id === 'ms-client') { cfg.msClientId = el.value.trim(); marcar(); return; }
+    if (el.id === 'ms-tenant') { cfg.msTenant = el.value; marcar(); return; }
     if (el.dataset.t != null) { const t = cfg.turnos[Number(el.dataset.t)]; t[el.dataset.k] = el.dataset.k === 'inicio' ? Number(el.value) : el.value; marcar(); return; }
     if (el.dataset.e != null) { const x = cfg.estados[Number(el.dataset.e)]; x[el.dataset.k] = el.dataset.k === 'c' ? el.value.toUpperCase() : el.value; $('prev-estados').innerHTML = cfg.estados.map((s) => `<span>${s.c ? `<b>${esc(s.c)}</b>` : ''}${esc(s.n)}</span>`).join(''); marcar(); return; }
     if (el.dataset.c != null) {
@@ -303,6 +323,7 @@ textarea.campo{resize:vertical;min-height:70px}
     if (new Set(cods).size !== cods.length) return 'Hay dos estados con el mismo código.';
     if (cfg.campos.some((c) => !c.nombre.trim())) return 'Hay un campo extra sin nombre.';
     if (cfg.campos.some((c) => c.tipo === 'opciones' && c.opciones.length < 2)) return 'Los campos de opciones ocupan al menos 2 opciones.';
+    if (cfg.msClientId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cfg.msClientId)) return 'El ID de la app de Microsoft no tiene el formato correcto.';
     return '';
   }
 
@@ -314,7 +335,9 @@ textarea.campo{resize:vertical;min-height:70px}
       anuncio: cfg.anuncio.trim(),
       turnos: cfg.turnos.map((t) => ({ nombre: t.nombre.trim(), parte: t.parte.trim(), inicio: t.inicio })),
       estados: cfg.estados.map((e) => ({ c: e.c.trim(), n: e.n.trim() })),
-      campos: cfg.campos.map((c) => ({ nombre: c.nombre.trim(), tipo: c.tipo, opciones: c.tipo === 'opciones' ? c.opciones : [], obligatorio: c.obligatorio }))
+      campos: cfg.campos.map((c) => ({ nombre: c.nombre.trim(), tipo: c.tipo, opciones: c.tipo === 'opciones' ? c.opciones : [], obligatorio: c.obligatorio })),
+      msClientId: cfg.msClientId,
+      msTenant: cfg.msTenant
     };
     $('btn-guardar').disabled = true;
     estado('Guardando...');
