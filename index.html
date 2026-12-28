@@ -225,9 +225,9 @@ textarea.campo{resize:vertical;min-height:70px}
     ],
     campos: [],
     areas: [
-      { id: 'principal', nombre: 'Principal', tipo: 'libre', desde: 1, hasta: 0, quitar: [], agregar: [] },
-      { id: 'bambury', nombre: 'Bambury', tipo: 'cuadros', desde: 1, hasta: 60, quitar: [], agregar: [] },
-      { id: 'pigmentos', nombre: 'Pigmentos', tipo: 'cuadros', desde: 1, hasta: 40, quitar: [], agregar: [] }
+      { id: 'principal', nombre: 'Casilleros Ducha', tipo: 'libre', desde: 1, hasta: 0, quitar: [], agregar: [] },
+      { id: 'bambury', nombre: 'Casilleros Bambury', tipo: 'cuadros', desde: 1, hasta: 60, quitar: [], agregar: [] },
+      { id: 'pigmentos', nombre: 'Casilleros Pigmentos', tipo: 'cuadros', desde: 1, hasta: 40, quitar: [], agregar: [] }
     ],
     msClientId: '',
     msTenant: 'common'
@@ -620,7 +620,7 @@ textarea.campo{resize:vertical;min-height:70px}
     const f = $('ver-archivo').files && $('ver-archivo').files[0];
     if (!f) { $('ver-estado').textContent = 'Escogé el archivo primero.'; return; }
     const codigo = await f.text();
-    if (!/var LK_VERSION = \d+;/.test(codigo) || !codigo.includes('Recorrido de Lockers')) { $('ver-estado').textContent = 'Ese archivo no es la app de lockers.'; return; }
+    if (!/var LK_VERSION = \d+;/.test(codigo) || !(codigo.includes('Control de Casilleros') || codigo.includes('Recorrido de Lockers'))) { $('ver-estado').textContent = 'Ese archivo no es la app de lockers.'; return; }
     $('btn-publicar').disabled = true; $('ver-estado').textContent = 'Publicando...';
     try {
       const v = await publicarCodigo(codigo, $('ver-nota').value.trim().slice(0, 120));
