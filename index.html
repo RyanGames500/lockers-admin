@@ -37,6 +37,22 @@ header button{margin-left:auto;background:rgba(255,255,255,.12);color:#fff;paddi
 .of .bts{display:flex;flex-direction:column;gap:4px}
 .of .bts button{font-size:12px;font-weight:700;padding:6px 8px;border-radius:8px;background:#f1f5f9}
 .of .bts button.rojo{background:#fee2e2;color:#b91c1c}
+.area{border:1px solid var(--linea);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px}
+.area .fila select{width:130px;flex:none}
+.area .num2{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--suave)}
+.area .num2 input{width:80px;flex:none}
+.apa{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9}
+.apa:last-child{border-bottom:0}
+.apa .ico{width:40px;height:40px;border-radius:12px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;position:relative}
+.apa .ico i{position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:#94a3b8}
+.apa .ico i.on{background:#16a34a}
+.apa .dat{flex:1;min-width:0}
+.apa .dat b{display:block;font-size:14px}
+.apa .dat small{display:block;font-size:12px;color:var(--suave)}
+.apa .ver{font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px;background:#dcfce7;color:#15803d;flex:none}
+.apa .ver.vieja{background:#ffedd5;color:#c2410c}
+.apa .bts{display:flex;gap:4px;flex:none}
+.apa .bts button{width:32px;height:32px;border-radius:8px;background:#f1f5f9;font-size:14px}
 .ver-info{font-size:14px;line-height:1.6}
 .ver-info b{font-size:16px}
 main{padding:14px 14px 110px;display:flex;flex-direction:column;gap:12px}
@@ -125,6 +141,13 @@ textarea.campo{resize:vertical;min-height:70px}
     </div>
 
     <div class="card">
+      <h2>Áreas de lockers</h2>
+      <div class="ayuda">"A mano": escriben el número (para áreas grandes). "Cuadritos": salen los números para tocar.</div>
+      <div id="areas"></div>
+      <button id="btn-add-area" class="boton claro" type="button">+ Agregar área</button>
+    </div>
+
+    <div class="card">
       <h2>Campos extra</h2>
       <div class="ayuda">Preguntas que salen al anotar cada locker, además del número, el estado, las fotos y la nota.</div>
       <div id="campos"></div>
@@ -167,6 +190,11 @@ textarea.campo{resize:vertical;min-height:70px}
       <div id="ver-info" class="ver-info">Cargando...</div>
     </div>
     <div class="card">
+      <h2>Aparatos con la app</h2>
+      <div class="ayuda">Cada cel o compu donde se abrió la app. Tocá ✏️ para ponerle nombre. Se actualiza solo cada minuto.</div>
+      <div id="lista-aparatos"><div class="vacio">Cargando...</div></div>
+    </div>
+    <div class="card">
       <h2>Publicar versión nueva</h2>
       <div class="ayuda">Escogé el archivo index.html nuevo de la app de lockers. A los oficiales les sale "Hay una versión nueva" y se actualiza con un toque.</div>
       <input id="ver-archivo" type="file" accept=".html,text/html" class="campo">
@@ -196,6 +224,11 @@ textarea.campo{resize:vertical;min-height:70px}
       { c: '', n: 'Con marchamo' }, { c: '', n: 'Abierto con pertenencias' }, { c: '', n: 'Vacío' }
     ],
     campos: [],
+    areas: [
+      { id: 'principal', nombre: 'Principal', tipo: 'libre', desde: 1, hasta: 0, quitar: [], agregar: [] },
+      { id: 'bambury', nombre: 'Bambury', tipo: 'cuadros', desde: 1, hasta: 60, quitar: [], agregar: [] },
+      { id: 'pigmentos', nombre: 'Pigmentos', tipo: 'cuadros', desde: 1, hasta: 40, quitar: [], agregar: [] }
+    ],
     msClientId: '',
     msTenant: 'common'
   };
@@ -216,6 +249,8 @@ textarea.campo{resize:vertical;min-height:70px}
     if (t.length) n.turnos = t.map((x) => ({ nombre: String(x.nombre || '').slice(0, 10), parte: String(x.parte || '').slice(0, 20), inicio: Math.max(0, Math.min(23, Number(x.inicio) || 0)) }));
     const e = lista(c.estados);
     if (e.length) n.estados = e.map((x) => ({ c: String(x.c || '').toUpperCase().slice(0, 4), n: String(x.n || '').slice(0, 30) })).filter((x) => x.n);
+    const ar = lista(c.areas).filter((x) => x && x.id && x.nombre);
+    if (ar.length) n.areas = ar.map((x) => ({ id: String(x.id), nombre: String(x.nombre).slice(0, 30), tipo: x.tipo === 'cuadros' ? 'cuadros' : 'libre', desde: Number(x.desde) || 1, hasta: Number(x.hasta) || 0, quitar: lista(x.quitar).map(String), agregar: lista(x.agregar).map(String) }));
     if (typeof c.msClientId === 'string') n.msClientId = c.msClientId;
     if (typeof c.msTenant === 'string' && (['common', 'consumers', 'organizations'].includes(c.msTenant) || GUID.test(c.msTenant))) n.msTenant = c.msTenant;
     n.campos = lista(c.campos).map((x) => ({ nombre: String(x.nombre || '').slice(0, 30), tipo: TIPOS[x.tipo] ? x.tipo : 'texto', opciones: lista(x.opciones).map(String), obligatorio: !!x.obligatorio })).filter((x) => x.nombre);
@@ -302,6 +337,7 @@ textarea.campo{resize:vertical;min-height:70px}
     </div>`).join('');
     pintarEstados();
     pintarCampos();
+    pintarAreasAdm();
   }
 
   function pintarEstados() {
@@ -313,6 +349,27 @@ textarea.campo{resize:vertical;min-height:70px}
       <button class="mini rojo" type="button" data-qe="${i}" aria-label="Quitar">✕</button>
     </div>`).join('') : '<div class="vacio">Sin estados</div>';
     $('prev-estados').innerHTML = cfg.estados.map((e) => `<span>${e.c ? `<b>${esc(e.c)}</b>` : ''}${esc(e.n)}</span>`).join('');
+  }
+
+  function pintarAreasAdm() {
+    $('areas').innerHTML = cfg.areas.map((a, i) => `<div class="area">
+      <div class="fila">
+        <input class="campo" data-ar="${i}" data-k="nombre" value="${esc(a.nombre)}" maxlength="30" placeholder="Nombre del área">
+        <select class="campo" data-ar="${i}" data-k="tipo"><option value="libre" ${a.tipo === 'libre' ? 'selected' : ''}>A mano</option><option value="cuadros" ${a.tipo === 'cuadros' ? 'selected' : ''}>Cuadritos</option></select>
+        ${cfg.areas.length > 1 ? `<button class="mini rojo" type="button" data-qar="${i}" aria-label="Quitar área">✕</button>` : ''}
+      </div>
+      ${a.tipo === 'cuadros' ? `<div class="num2">Del <input class="campo" type="number" min="0" max="5000" data-ar="${i}" data-k="desde" value="${a.desde}"> al <input class="campo" type="number" min="0" max="5000" data-ar="${i}" data-k="hasta" value="${a.hasta}"></div>
+      <input class="campo" data-ar="${i}" data-k="quitar" value="${esc(a.quitar.join(', '))}" placeholder="Quitar números (ej: 13, 27)">
+      <input class="campo" data-ar="${i}" data-k="agregar" value="${esc(a.agregar.join(', '))}" placeholder="Agregar números sueltos (ej: 61, 62A)">
+      <div class="ayuda" style="margin:0">${cuentaArea(a)} lockers</div>` : ''}
+    </div>`).join('');
+  }
+  function cuentaArea(a) {
+    const set = new Set();
+    for (let i = Number(a.desde) || 1; i <= (Number(a.hasta) || 0) && set.size < 5000; i++) set.add(String(i));
+    a.quitar.forEach((x) => set.delete(String(x)));
+    a.agregar.forEach((x) => set.add(String(x)));
+    return set.size;
   }
 
   function pintarCampos() {
@@ -335,6 +392,17 @@ textarea.campo{resize:vertical;min-height:70px}
     if (el.id === 'ms-dir') { cfg.msTenant = el.value.trim(); marcar(); return; }
     if (el.dataset.t != null) { const t = cfg.turnos[Number(el.dataset.t)]; t[el.dataset.k] = el.dataset.k === 'inicio' ? Number(el.value) : el.value; marcar(); return; }
     if (el.dataset.e != null) { const x = cfg.estados[Number(el.dataset.e)]; x[el.dataset.k] = el.dataset.k === 'c' ? el.value.toUpperCase() : el.value; $('prev-estados').innerHTML = cfg.estados.map((s) => `<span>${s.c ? `<b>${esc(s.c)}</b>` : ''}${esc(s.n)}</span>`).join(''); marcar(); return; }
+    if (el.dataset.ar != null) {
+      const a = cfg.areas[Number(el.dataset.ar)];
+      const k = el.dataset.k;
+      if (k === 'desde' || k === 'hasta') a[k] = Math.max(0, Math.min(5000, Number(el.value) || 0));
+      else if (k === 'quitar' || k === 'agregar') a[k] = el.value.split(',').map((x) => x.trim().toUpperCase()).filter(Boolean);
+      else a[k] = el.value;
+      if (k === 'tipo') { if (a.tipo === 'cuadros' && !a.hasta) { a.desde = 1; a.hasta = 20; } pintarAreasAdm(); }
+      else if (k !== 'nombre') { const aviso = el.closest('.area').querySelector('.ayuda'); if (aviso) aviso.textContent = `${cuentaArea(a)} lockers`; }
+      marcar();
+      return;
+    }
     if (el.dataset.c != null) {
       const c = cfg.campos[Number(el.dataset.c)];
       const k = el.dataset.k;
@@ -353,6 +421,11 @@ textarea.campo{resize:vertical;min-height:70px}
     if (t.dataset.sub != null) return mover(Number(t.dataset.sub), -1);
     if (t.dataset.baj != null) return mover(Number(t.dataset.baj), 1);
     if (t.dataset.qe != null) { if (cfg.estados.length <= 1) { estado('Tiene que quedar al menos un estado', 'mal'); return; } cfg.estados.splice(Number(t.dataset.qe), 1); pintarEstados(); marcar(); return; }
+    if (t.dataset.qar != null) {
+      const a = cfg.areas[Number(t.dataset.qar)];
+      if (!confirm(`¿Quitar el área ${a.nombre}? Lo que ya se anotó ahí no se borra.`)) return;
+      cfg.areas.splice(Number(t.dataset.qar), 1); pintarAreasAdm(); marcar(); return;
+    }
     if (t.dataset.qc != null) { cfg.campos.splice(Number(t.dataset.qc), 1); pintarCampos(); marcar(); }
   });
 
@@ -366,6 +439,12 @@ textarea.campo{resize:vertical;min-height:70px}
     $('nuevo-est').value = ''; $('nuevo-cod').value = '';
     pintarEstados(); marcar();
   };
+  $('btn-add-area').onclick = () => {
+    const base = 'area' + Date.now().toString(36);
+    cfg.areas.push({ id: base, nombre: '', tipo: 'cuadros', desde: 1, hasta: 20, quitar: [], agregar: [] });
+    pintarAreasAdm(); marcar();
+    const ins = $('areas').querySelectorAll('[data-k="nombre"]'); if (ins.length) ins[ins.length - 1].focus();
+  };
   $('btn-add-campo').onclick = () => { cfg.campos.push({ nombre: '', tipo: 'texto', opciones: [], obligatorio: false }); pintarCampos(); marcar(); const ins = $('campos').querySelectorAll('[data-k="nombre"]'); if (ins.length) ins[ins.length - 1].focus(); };
 
   function validar() {
@@ -376,6 +455,9 @@ textarea.campo{resize:vertical;min-height:70px}
     const cods = cfg.estados.map((e) => e.c.trim()).filter(Boolean);
     if (new Set(cods).size !== cods.length) return 'Hay dos estados con el mismo código.';
     if (cfg.campos.some((c) => !c.nombre.trim())) return 'Hay un campo extra sin nombre.';
+    if (cfg.areas.some((a) => !a.nombre.trim())) return 'Hay un área sin nombre.';
+    if (cfg.areas.some((a) => a.tipo === 'cuadros' && cuentaArea(a) === 0)) return 'Un área de cuadritos no tiene lockers.';
+    if (new Set(cfg.areas.map((a) => a.nombre.trim().toLowerCase())).size !== cfg.areas.length) return 'Hay dos áreas con el mismo nombre.';
     if (cfg.campos.some((c) => c.tipo === 'opciones' && c.opciones.length < 2)) return 'Los campos de opciones ocupan al menos 2 opciones.';
     if (cfg.msClientId && !GUID.test(cfg.msClientId)) return 'El ID de la app de Microsoft no tiene el formato correcto.';
     if ($('ms-tenant').value === 'otro' && !GUID.test(cfg.msTenant)) return 'El ID del directorio no tiene el formato correcto.';
@@ -391,6 +473,7 @@ textarea.campo{resize:vertical;min-height:70px}
       turnos: cfg.turnos.map((t) => ({ nombre: t.nombre.trim(), parte: t.parte.trim(), inicio: t.inicio })),
       estados: cfg.estados.map((e) => ({ c: e.c.trim(), n: e.n.trim() })),
       campos: cfg.campos.map((c) => ({ nombre: c.nombre.trim(), tipo: c.tipo, opciones: c.tipo === 'opciones' ? c.opciones : [], obligatorio: c.obligatorio })),
+      areas: cfg.areas.map((a) => ({ id: a.id, nombre: a.nombre.trim(), tipo: a.tipo, desde: a.desde, hasta: a.hasta, quitar: a.quitar.length ? a.quitar : null, agregar: a.agregar.length ? a.agregar : null })),
       msClientId: cfg.msClientId,
       msTenant: cfg.msTenant
     };
@@ -482,14 +565,40 @@ textarea.campo{resize:vertical;min-height:70px}
     $('btn-guardar-of').disabled = false;
   };
 
+  let timerAparatos = null;
   async function cargarVersiones() {
     try {
-      const [v, a] = await Promise.all([leer('lockers/version'), leer('lockers/app')]);
-      const abierta = a && a.visto && Date.now() - a.visto < 3 * 60000;
-      $('ver-info').innerHTML = `Versión publicada: <b>${v ? 'v' + v.v : 'ninguna todavía (v1, la de GitHub)'}</b>${v && v.nota ? `<br>${esc(v.nota)}` : ''}${v && v.ts ? `<br><small>${new Date(v.ts).toLocaleString('es-CR', { dateStyle: 'medium', timeStyle: 'short' })}</small>` : ''}<br><br>La app de los oficiales está usando: <b>${a ? 'v' + a.v : '—'}</b>${a && a.visto ? ` · ${abierta ? '🟢 abierta ahora' : 'última vez ' + haceCuanto(a.visto)}` : ''}`;
+      const [v, ap, al] = await Promise.all([leer('lockers/version'), leer('lockers/aparatos').catch(() => null), leer('lockers/aliases').catch(() => null)]);
+      const pub = v ? Number(v.v) : 1;
+      $('ver-info').innerHTML = `Versión publicada: <b>${v ? 'v' + v.v : 'ninguna todavía (v1, la de GitHub)'}</b>${v && v.nota ? `<br>${esc(v.nota)}` : ''}${v && v.ts ? `<br><small>${new Date(v.ts).toLocaleString('es-CR', { dateStyle: 'medium', timeStyle: 'short' })}</small>` : ''}<br><small>Las apps se actualizan solas cuando no hay un recorrido a medias.</small>`;
       $('btn-anterior').disabled = !(v && v.anteriorV);
+      const lista = Object.entries(ap || {}).map(([id, x]) => ({ id, ...x, alias: (al || {})[id] || '' })).sort((a, b) => (b.visto || 0) - (a.visto || 0));
+      $('lista-aparatos').innerHTML = lista.length ? lista.map((x) => {
+        const abierta = x.visto && Date.now() - x.visto < 3 * 60000;
+        const ico = /Windows|Mac|Linux/.test(x.nombre || '') ? '💻' : '📱';
+        return `<div class="apa"><div class="ico">${ico}<i class="${abierta ? 'on' : ''}"></i></div>
+          <div class="dat"><b>${esc(x.alias || x.nombre || 'Aparato')}</b>${x.alias ? `<small>${esc(x.nombre || '')}</small>` : ''}<small>${abierta ? '🟢 abierta ahora' : 'última vez ' + haceCuanto(x.visto)}${x.oficial ? ' · ' + esc(x.oficial) : ' · sin sesión'}</small></div>
+          <span class="ver ${Number(x.v) < pub ? 'vieja' : ''}">v${esc(x.v)}</span>
+          <div class="bts"><button type="button" data-alias="${esc(x.id)}" aria-label="Ponerle nombre">✏️</button><button type="button" data-quitar-apa="${esc(x.id)}" aria-label="Quitar de la lista">🗑️</button></div></div>`;
+      }).join('') : '<div class="vacio">Todavía ningún aparato ha avisado. Abrí la app de lockers en algún cel.</div>';
     } catch (e) { $('ver-info').textContent = traducir(e.message); }
+    clearTimeout(timerAparatos);
+    if (!$('v-versiones').classList.contains('hidden')) timerAparatos = setTimeout(cargarVersiones, 60000);
   }
+  $('lista-aparatos').addEventListener('click', async (e) => {
+    const al = e.target.closest('[data-alias]');
+    if (al) {
+      const nombre = prompt('Nombre para este aparato (ej: Cel K9, Mi cel):');
+      if (nombre === null) return;
+      try { await escribir(`lockers/aliases/${al.dataset.alias}`, nombre.trim() ? nombre.trim().slice(0, 40) : null); cargarVersiones(); } catch (x) { $('ver-estado').textContent = traducir(x.message); }
+      return;
+    }
+    const q = e.target.closest('[data-quitar-apa]');
+    if (q) {
+      if (!confirm('¿Quitar este aparato de la lista? Si vuelve a abrir la app, aparece otra vez.')) return;
+      try { await escribir(`lockers/aparatos/${q.dataset.quitarApa}`, null); await escribir(`lockers/aliases/${q.dataset.quitarApa}`, null); cargarVersiones(); } catch (x) { $('ver-estado').textContent = traducir(x.message); }
+    }
+  });
   async function publicarCodigo(codigo, nota, anteriorV) {
     const actualRem = await leer('lockers/codigo/actual');
     const v = await leer('lockers/version');
