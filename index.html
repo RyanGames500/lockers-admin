@@ -24,6 +24,21 @@ header img{width:40px;height:40px;border-radius:10px}
 header h1{font-size:17px}
 header .sub{font-size:12px;color:#94a3b8}
 header button{margin-left:auto;background:rgba(255,255,255,.12);color:#fff;padding:8px 12px;border-radius:10px;font-weight:700;font-size:13px}
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--linea);position:sticky;top:68px;z-index:4}
+.tabs button{flex:1;padding:12px 0;font-weight:700;font-size:14px;color:#94a3b8;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--osc);border-bottom-color:var(--acento)}
+.of{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9}
+.of:last-child{border-bottom:0}
+.of .av{width:46px;height:46px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;overflow:hidden;background:var(--c,#cbd5e1);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c,#cbd5e1)}
+.of .av img{width:100%;height:100%;object-fit:cover}
+.of .dat{flex:1;min-width:0}
+.of .dat b{display:block;font-size:14px}
+.of .dat small{display:block;font-size:12px;color:var(--suave)}
+.of .bts{display:flex;flex-direction:column;gap:4px}
+.of .bts button{font-size:12px;font-weight:700;padding:6px 8px;border-radius:8px;background:#f1f5f9}
+.of .bts button.rojo{background:#fee2e2;color:#b91c1c}
+.ver-info{font-size:14px;line-height:1.6}
+.ver-info b{font-size:16px}
 main{padding:14px 14px 110px;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:1px solid var(--linea);border-radius:14px;padding:14px}
 .card h2{font-size:16px;margin-bottom:4px}
@@ -82,7 +97,8 @@ textarea.campo{resize:vertical;min-height:70px}
     <div><h1>Lockers Admin</h1><div class="sub" id="sub">Ajustes de la app de recorrido</div></div>
     <button id="btn-salir" type="button">Salir</button>
   </header>
-  <main>
+  <div class="tabs"><button type="button" class="on" data-tab="ajustes">Ajustes</button><button type="button" data-tab="oficiales">Oficiales</button><button type="button" data-tab="versiones">Versiones</button></div>
+  <main id="v-ajustes">
     <div class="card">
       <h2>Anuncio para los oficiales</h2>
       <div class="ayuda">Les sale arriba en la app. Dejalo vacío para quitarlo.</div>
@@ -127,6 +143,37 @@ textarea.campo{resize:vertical;min-height:70px}
         <option value="otro">Solo una empresa (ID del directorio)</option>
       </select>
       <input id="ms-dir" class="campo hidden" placeholder="ID del directorio (tenant ID) que te da TI" maxlength="60" autocomplete="off" spellcheck="false" style="margin-top:8px">
+    </div>
+  </main>
+
+  <main id="v-oficiales" class="hidden">
+    <div class="card">
+      <h2>Oficiales autorizados</h2>
+      <div class="ayuda">Solo estos IDs de K9 pueden crear su perfil en la app. Cada uno pone su propia contraseña en el cel.</div>
+      <div id="lista-oficiales"><div class="vacio">Cargando...</div></div>
+      <div class="fila" style="margin-top:10px">
+        <input id="nuevo-of-id" class="campo" placeholder="K-000000" maxlength="10" style="width:110px;flex:none;text-transform:uppercase;font-weight:800">
+        <input id="nuevo-of-nombre" class="campo" placeholder="Nombre completo" maxlength="50">
+        <button id="btn-add-of" class="boton claro" type="button" style="width:auto;padding:10px 12px;flex:none">+</button>
+      </div>
+      <div id="estado-of" class="ayuda" style="margin:10px 0 0"></div>
+      <button id="btn-guardar-of" class="boton osc" type="button" style="margin-top:10px">Guardar lista de oficiales</button>
+    </div>
+  </main>
+
+  <main id="v-versiones" class="hidden">
+    <div class="card">
+      <h2>Versión de la app de lockers</h2>
+      <div id="ver-info" class="ver-info">Cargando...</div>
+    </div>
+    <div class="card">
+      <h2>Publicar versión nueva</h2>
+      <div class="ayuda">Escogé el archivo index.html nuevo de la app de lockers. A los oficiales les sale "Hay una versión nueva" y se actualiza con un toque.</div>
+      <input id="ver-archivo" type="file" accept=".html,text/html" class="campo">
+      <input id="ver-nota" class="campo" placeholder="Qué cambió (ej: arreglé las fotos)" maxlength="120" style="margin-top:8px">
+      <div id="ver-estado" class="ayuda" style="margin:10px 0"></div>
+      <button id="btn-publicar" class="boton osc" type="button">Publicar</button>
+      <button id="btn-anterior" class="boton claro" type="button" style="margin-top:8px">↩ Volver a la versión anterior</button>
     </div>
   </main>
   <div class="barra"><div><span id="estado"></span><button id="btn-guardar" class="boton osc" type="button">Guardar y mandar</button></div></div>
@@ -351,7 +398,7 @@ textarea.campo{resize:vertical;min-height:70px}
     estado('Guardando...');
     try {
       const t = await token();
-      const r = await fetch(`${DB}/lockers/config.json?auth=${encodeURIComponent(t)}`, { method: 'PUT', body: JSON.stringify(datos) });
+      const r = await fetch(`${DB}/lockers/config.json?auth=${encodeURIComponent(t)}`, { method: 'PATCH', body: JSON.stringify(datos) });
       if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || String(r.status)); }
       cambios = false;
       estado('✓ Guardado. La app lo recibe al abrirse o en un par de minutos.', 'ok');
@@ -361,6 +408,139 @@ textarea.campo{resize:vertical;min-height:70px}
     }
     $('btn-guardar').disabled = false;
   };
+
+  const APP_BASE_URL = '../recorrido-lockers/index.html';
+
+  let oficiales = null;
+  let perfiles = {};
+  let resets = {};
+  async function hashId(id) { const b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('lockers-k9:' + id.toUpperCase()))); return Array.from(b).map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 24); }
+  async function leer(ruta) { const t = await token(); const r = await fetch(`${DB}/${ruta}.json?auth=${encodeURIComponent(t)}`, { cache: 'no-store' }); if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || String(r.status)); } return r.json(); }
+  async function escribir(ruta, datos, metodo) { const t = await token(); const r = await fetch(`${DB}/${ruta}.json?auth=${encodeURIComponent(t)}`, { method: metodo || 'PUT', body: JSON.stringify(datos) }); if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || String(r.status)); } return r.json(); }
+  function haceCuanto(ts) { if (!ts) return ''; const m = Math.round((Date.now() - ts) / 60000); if (m < 2) return 'ahora'; if (m < 60) return `hace ${m} min`; const h = Math.round(m / 60); if (h < 24) return `hace ${h} h`; const d = Math.round(h / 24); return `hace ${d} día${d === 1 ? '' : 's'}`; }
+  const iniciales = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map((x) => x[0] || '').join('').toUpperCase();
+
+  async function cargarOficiales() {
+    $('lista-oficiales').innerHTML = '<div class="vacio">Cargando...</div>';
+    try {
+      const [o, p, c] = await Promise.all([leer('lockers/oficiales'), leer('lockers/perfiles'), leer('lockers/config/reset')]);
+      oficiales = o || {};
+      perfiles = p || {};
+      resets = c || {};
+      $('estado-of').textContent = o ? '' : 'Agregá el ID y el nombre de cada oficial y tocá "Guardar lista".';
+      pintarOficiales();
+    } catch (e) { $('lista-oficiales').innerHTML = `<div class="vacio">${esc(traducir(e.message))}</div>`; }
+  }
+  async function pintarOficiales() {
+    const ids = Object.keys(oficiales || {}).sort();
+    if (!ids.length) { $('lista-oficiales').innerHTML = '<div class="vacio">No hay oficiales autorizados.</div>'; return; }
+    const filas = [];
+    for (const id of ids) {
+      const h = await hashId(id);
+      const p = perfiles[h];
+      const color = p && p.color ? p.color : '#cbd5e1';
+      filas.push(`<div class="of"><div class="av" style="--c:${esc(color)}">${p && p.foto ? `<img src="${esc(p.foto)}" alt="">` : esc(iniciales(p ? p.nombre : oficiales[id].nombre))}</div>
+        <div class="dat"><b>${esc(p && p.nombre ? p.nombre : oficiales[id].nombre)}</b><small>${esc(id)}</small><small>${p ? `Perfil creado · usó la app ${haceCuanto(p.visto)}` : 'Todavía no ha creado su perfil'}${resets[h] ? ' · contraseña restablecida' : ''}</small></div>
+        <div class="bts">${p ? `<button type="button" data-reset="${esc(id)}">Restablecer contraseña</button>` : ''}<button type="button" class="rojo" data-quitar-of="${esc(id)}">Quitar</button></div></div>`);
+    }
+    $('lista-oficiales').innerHTML = filas.join('');
+  }
+  $('btn-add-of').onclick = () => {
+    let id = $('nuevo-of-id').value.trim().toUpperCase().replace(/\s+/g, '').replace(/^K(\d)/, 'K-$1');
+    const nombre = $('nuevo-of-nombre').value.trim().replace(/\s+/g, ' ').toUpperCase();
+    if (!/^K-\d{4,8}$/.test(id)) { $('estado-of').textContent = 'El ID va así: K-000000'; return; }
+    if (!nombre) { $('estado-of').textContent = 'Escribí el nombre del oficial'; return; }
+    oficiales[id] = { nombre };
+    $('nuevo-of-id').value = ''; $('nuevo-of-nombre').value = '';
+    $('estado-of').textContent = 'Falta tocar "Guardar lista" para que se active.';
+    pintarOficiales();
+  };
+  $('lista-oficiales').addEventListener('click', async (e) => {
+    const q = e.target.closest('[data-quitar-of]');
+    if (q) { delete oficiales[q.dataset.quitarOf]; $('estado-of').textContent = 'Falta tocar "Guardar lista". Al quitarlo ya no puede entrar a la app.'; pintarOficiales(); return; }
+    const r = e.target.closest('[data-reset]');
+    if (r) {
+      if (!confirm(`¿Restablecer la contraseña de ${r.dataset.reset}? La próxima vez que entre va a poner una nueva.`)) return;
+      try {
+        const h = await hashId(r.dataset.reset);
+        await escribir(`lockers/config/reset/${h}`, { '.sv': 'timestamp' });
+        resets[h] = Date.now();
+        $('estado-of').textContent = `✓ Listo. ${r.dataset.reset} pone contraseña nueva al entrar.`;
+        pintarOficiales();
+      } catch (x) { $('estado-of').textContent = traducir(x.message); }
+    }
+  });
+  $('btn-guardar-of').onclick = async () => {
+    $('btn-guardar-of').disabled = true;
+    try {
+      const permitidos = {};
+      for (const id of Object.keys(oficiales)) permitidos[await hashId(id)] = true;
+      await escribir('lockers/oficiales', Object.keys(oficiales).length ? oficiales : null);
+      await escribir('lockers/config/permitidos', Object.keys(permitidos).length ? permitidos : { ninguno: true });
+      $('estado-of').textContent = '✓ Lista guardada. La app lo recibe en un par de minutos.';
+    } catch (e) { $('estado-of').textContent = traducir(e.message); }
+    $('btn-guardar-of').disabled = false;
+  };
+
+  async function cargarVersiones() {
+    try {
+      const [v, a] = await Promise.all([leer('lockers/version'), leer('lockers/app')]);
+      const abierta = a && a.visto && Date.now() - a.visto < 3 * 60000;
+      $('ver-info').innerHTML = `Versión publicada: <b>${v ? 'v' + v.v : 'ninguna todavía (v1, la de GitHub)'}</b>${v && v.nota ? `<br>${esc(v.nota)}` : ''}${v && v.ts ? `<br><small>${new Date(v.ts).toLocaleString('es-CR', { dateStyle: 'medium', timeStyle: 'short' })}</small>` : ''}<br><br>La app de los oficiales está usando: <b>${a ? 'v' + a.v : '—'}</b>${a && a.visto ? ` · ${abierta ? '🟢 abierta ahora' : 'última vez ' + haceCuanto(a.visto)}` : ''}`;
+      $('btn-anterior').disabled = !(v && v.anteriorV);
+    } catch (e) { $('ver-info').textContent = traducir(e.message); }
+  }
+  async function publicarCodigo(codigo, nota, anteriorV) {
+    const actualRem = await leer('lockers/codigo/actual');
+    const v = await leer('lockers/version');
+    const nuevaV = Math.max(Number(v && v.v) || 1, Number(actualRem && actualRem.v) || 1) + 1;
+    const conVersion = codigo.replace(/var LK_VERSION = \d+;/, `var LK_VERSION = ${nuevaV};`);
+    if (actualRem && actualRem.codigo) await escribir('lockers/codigo/anterior', actualRem);
+    else {
+      try {
+        const r = await fetch(APP_BASE_URL, { cache: 'no-store' });
+        const base = r.ok ? await r.text() : '';
+        if (/var LK_VERSION = \d+;/.test(base)) await escribir('lockers/codigo/anterior', { v: 1, codigo: base, nota: 'Versión original', ts: { '.sv': 'timestamp' } });
+      } catch (e) {}
+    }
+    await escribir('lockers/codigo/actual', { v: nuevaV, codigo: conVersion, nota, ts: { '.sv': 'timestamp' } });
+    await escribir('lockers/version', { v: nuevaV, nota, ts: { '.sv': 'timestamp' }, anteriorV: anteriorV || (actualRem ? actualRem.v : 1) });
+    return nuevaV;
+  }
+  $('btn-publicar').onclick = async () => {
+    const f = $('ver-archivo').files && $('ver-archivo').files[0];
+    if (!f) { $('ver-estado').textContent = 'Escogé el archivo primero.'; return; }
+    const codigo = await f.text();
+    if (!/var LK_VERSION = \d+;/.test(codigo) || !codigo.includes('Recorrido de Lockers')) { $('ver-estado').textContent = 'Ese archivo no es la app de lockers.'; return; }
+    $('btn-publicar').disabled = true; $('ver-estado').textContent = 'Publicando...';
+    try {
+      const v = await publicarCodigo(codigo, $('ver-nota').value.trim().slice(0, 120));
+      $('ver-estado').textContent = `✓ Publicada la v${v}. A los oficiales les sale el aviso para actualizar.`;
+      $('ver-archivo').value = ''; $('ver-nota').value = '';
+      cargarVersiones();
+    } catch (e) { $('ver-estado').textContent = traducir(e.message); }
+    $('btn-publicar').disabled = false;
+  };
+  $('btn-anterior').onclick = async () => {
+    if (!confirm('¿Volver a la versión anterior? A los oficiales les sale el aviso para actualizar a esa.')) return;
+    $('btn-anterior').disabled = true; $('ver-estado').textContent = 'Volviendo...';
+    try {
+      const ant = await leer('lockers/codigo/anterior');
+      if (!ant || !ant.codigo) throw new Error('No hay versión anterior guardada');
+      const v = await publicarCodigo(ant.codigo, `Vuelta a la versión anterior (v${ant.v})`, ant.v);
+      $('ver-estado').textContent = `✓ Listo: la v${v} es la anterior (v${ant.v}) otra vez.`;
+      cargarVersiones();
+    } catch (e) { $('ver-estado').textContent = traducir(e.message); }
+    $('btn-anterior').disabled = false;
+  };
+
+  document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-tab]').forEach((x) => x.classList.toggle('on', x === b));
+    ['ajustes', 'oficiales', 'versiones'].forEach((n) => $('v-' + n).classList.toggle('hidden', n !== b.dataset.tab));
+    document.querySelector('.barra').classList.toggle('hidden', b.dataset.tab !== 'ajustes');
+    if (b.dataset.tab === 'oficiales') cargarOficiales();
+    if (b.dataset.tab === 'versiones') cargarVersiones();
+  }));
 
   $('btn-entrar').onclick = entrar;
   $('clave').addEventListener('keydown', (e) => { if (e.key === 'Enter') entrar(); });
