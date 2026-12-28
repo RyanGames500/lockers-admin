@@ -69,6 +69,33 @@ textarea.campo{resize:vertical;min-height:70px}
 .fila{display:flex;gap:6px;align-items:center}
 .turno{display:grid;grid-template-columns:56px 1fr 92px;gap:6px;margin-bottom:8px}
 .turno label,.etq-col{font-size:11px;font-weight:700;color:var(--suave)}
+.sec{padding:0;overflow:hidden}
+.sec>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:14px;cursor:pointer;user-select:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary .st{font-size:16px;font-weight:800;flex:1}
+.sec>summary .sr{font-size:12px;color:var(--suave);font-weight:600;text-align:right;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec>summary::after{content:'›';font-size:22px;color:#94a3b8;transform:rotate(90deg);transition:transform .15s;line-height:1}
+.sec[open]>summary::after{transform:rotate(-90deg)}
+.sec[open]>summary{border-bottom:1px solid #f1f5f9}
+.sec-in{padding:4px 14px 14px}
+.est-f{display:flex;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid #f1f5f9;cursor:pointer}
+.est-f:last-child{border-bottom:0}
+.est-f .pt{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid}
+.est-f .cd{font-size:11px;font-weight:800;background:#f1f5f9;border-radius:6px;padding:2px 6px;min-width:30px;text-align:center;flex:none}
+.est-f .nm{flex:1;font-size:14px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.est-f .tg{font-size:11px;color:var(--suave);flex:none}
+.est-f.abierto{background:#f8fafc;border-radius:10px 10px 0 0;border-bottom:0}
+.est-ed{background:#f8fafc;border-radius:0 0 10px 10px;padding:4px 10px 12px;margin-bottom:6px;display:grid;gap:8px}
+.est-ed .lbl{font-size:12px;font-weight:700;color:var(--suave);margin-top:4px}
+.colores{display:flex;flex-wrap:wrap;gap:7px}
+.colores button{width:30px;height:30px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
+.colores button.on{border-color:#0f172a}
+.marcas{display:flex;flex-wrap:wrap;gap:6px}
+.marcas label{display:flex;align-items:center;gap:5px;font-size:13px;background:#fff;border:1px solid var(--linea);border-radius:999px;padding:5px 10px}
+.est-ed .acc{display:flex;gap:6px}
+.est-ed .acc .mini{width:auto;padding:0 12px}
+.txt{display:grid;gap:3px;margin-top:10px}
+.txt span{font-size:12px;font-weight:700;color:var(--suave)}
 .est{display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #f1f5f9}
 .est:last-child{border-bottom:0}
 .est .cod{width:70px;flex:none;text-transform:uppercase;font-weight:800}
@@ -115,22 +142,19 @@ textarea.campo{resize:vertical;min-height:70px}
   </header>
   <div class="tabs"><button type="button" class="on" data-tab="ajustes">Ajustes</button><button type="button" data-tab="oficiales">Oficiales</button><button type="button" data-tab="versiones">Versiones</button></div>
   <main id="v-ajustes">
-    <div class="card">
-      <h2>Anuncio para los oficiales</h2>
+    <details class="card sec" data-sec="anuncio"><summary><span class="st">Anuncio para los oficiales</span><span class="sr" id="sr-anuncio"></span></summary><div class="sec-in">
       <div class="ayuda">Les sale arriba en la app. Dejalo vacío para quitarlo.</div>
       <textarea id="anuncio" class="campo" maxlength="300" placeholder="Ej: Esta semana revisar también los lockers del pasillo 3"></textarea>
-    </div>
+    </div></details>
 
-    <div class="card">
-      <h2>Turnos</h2>
+    <details class="card sec" data-sec="turnos"><summary><span class="st">Turnos</span><span class="sr" id="sr-turnos"></span></summary><div class="sec-in">
       <div class="ayuda">Nombre, a qué parte del día corresponde y a qué hora empieza. Cada turno termina cuando empieza el siguiente.</div>
       <div class="turno"><span class="etq-col">Nombre</span><span class="etq-col">Parte del día</span><span class="etq-col">Empieza</span></div>
       <div id="turnos"></div>
-    </div>
+    </div></details>
 
-    <div class="card">
-      <h2>Estados y códigos</h2>
-      <div class="ayuda">Los botones que tocan al anotar un locker. El código es opcional. Con ↑ ↓ cambiás el orden.</div>
+    <details class="card sec" data-sec="estados"><summary><span class="st">Estados y códigos</span><span class="sr" id="sr-estados"></span></summary><div class="sec-in">
+      <div class="ayuda">Tocá un estado para editarlo: nombre, código, color, si pide foto o nota y en qué áreas sale.</div>
       <div id="estados"></div>
       <div class="fila" style="margin-top:10px">
         <input id="nuevo-cod" class="campo" placeholder="Cód." maxlength="4" style="width:70px;flex:none;text-transform:uppercase">
@@ -138,24 +162,26 @@ textarea.campo{resize:vertical;min-height:70px}
         <button id="btn-add-est" class="boton claro" type="button" style="width:auto;padding:10px 12px;flex:none">+</button>
       </div>
       <div class="prev" id="prev-estados"></div>
-    </div>
+    </div></details>
 
-    <div class="card">
-      <h2>Áreas de lockers</h2>
+    <details class="card sec" data-sec="areas"><summary><span class="st">Áreas de lockers</span><span class="sr" id="sr-areas"></span></summary><div class="sec-in">
       <div class="ayuda">"A mano": escriben el número (para áreas grandes). "Cuadritos": salen los números para tocar.</div>
       <div id="areas"></div>
       <button id="btn-add-area" class="boton claro" type="button">+ Agregar área</button>
-    </div>
+    </div></details>
 
-    <div class="card">
-      <h2>Campos extra</h2>
+    <details class="card sec" data-sec="textos"><summary><span class="st">Textos de la app</span><span class="sr" id="sr-textos"></span></summary><div class="sec-in">
+      <div class="ayuda">Lo que leen los oficiales en la app. Dejá un campo vacío para usar el texto normal (el gris).</div>
+      <div id="textos"></div>
+    </div></details>
+
+    <details class="card sec" data-sec="campos"><summary><span class="st">Campos extra</span><span class="sr" id="sr-campos"></span></summary><div class="sec-in">
       <div class="ayuda">Preguntas que salen al anotar cada locker, además del número, el estado, las fotos y la nota.</div>
       <div id="campos"></div>
       <button id="btn-add-campo" class="boton claro" type="button">+ Agregar campo</button>
-    </div>
+    </div></details>
 
-    <div class="card">
-      <h2>OneDrive (subida automática)</h2>
+    <details class="card sec" data-sec="onedrive"><summary><span class="st">OneDrive (subida automática)</span><span class="sr" id="sr-onedrive"></span></summary><div class="sec-in">
       <div class="ayuda">El ID de la app registrada en Microsoft. Con esto la app de lockers puede conectarse a OneDrive, elegir la carpeta una vez y subir sola. Si está vacío, se sigue subiendo con Compartir.</div>
       <input id="ms-client" class="campo" placeholder="Ej: 1a2b3c4d-1234-5678-9abc-def012345678" maxlength="60" autocomplete="off" spellcheck="false">
       <div class="ayuda" style="margin:10px 0 6px">Tipo de cuentas que pueden entrar</div>
@@ -166,7 +192,7 @@ textarea.campo{resize:vertical;min-height:70px}
         <option value="otro">Solo una empresa (ID del directorio)</option>
       </select>
       <input id="ms-dir" class="campo hidden" placeholder="ID del directorio (tenant ID) que te da TI" maxlength="60" autocomplete="off" spellcheck="false" style="margin-top:8px">
-    </div>
+    </div></details>
   </main>
 
   <main id="v-oficiales" class="hidden">
@@ -222,7 +248,7 @@ textarea.campo{resize:vertical;min-height:70px}
       { c: 'SC', n: 'Sin candado' }, { c: 'CD', n: 'Candado dañado' }, { c: 'CA', n: 'Candado abierto' },
       { c: 'SM', n: 'Sin marchamo' }, { c: 'BD', n: 'Bisagra dañada' }, { c: '', n: 'Dañado' },
       { c: '', n: 'Con marchamo' }, { c: '', n: 'Abierto con pertenencias' }, { c: '', n: 'Vacío' }
-    ],
+    ].map((e, i) => Object.assign(e, { col: i % 9, foto: false, nota: false, areas: [] })),
     campos: [],
     areas: [
       { id: 'principal', nombre: 'Casilleros Ducha', tipo: 'libre', desde: 1, hasta: 0, quitar: [], agregar: [] },
@@ -230,8 +256,27 @@ textarea.campo{resize:vertical;min-height:70px}
       { id: 'pigmentos', nombre: 'Casilleros Pigmentos', tipo: 'cuadros', desde: 1, hasta: 40, quitar: [], agregar: [] }
     ],
     msClientId: '',
-    msTenant: 'common'
+    msTenant: 'common',
+    textos: {}
   };
+  const COLORES = [['#ffedd5', '#fdba74'], ['#fee2e2', '#fca5a5'], ['#fef3c7', '#fcd34d'], ['#e0e7ff', '#a5b4fc'], ['#fce7f3', '#f9a8d4'], ['#fecaca', '#f87171'], ['#dbeafe', '#93c5fd'], ['#f3e8ff', '#d8b4fe'], ['#dcfce7', '#86efac'], ['#e2e8f0', '#94a3b8']];
+  const NOMBRES_COLOR = ['Naranja', 'Rojo', 'Amarillo', 'Índigo', 'Rosado', 'Rojo fuerte', 'Azul', 'Morado', 'Verde', 'Gris'];
+  const TEXTOS = [
+    ['entrarTit', 'Título al entrar', '¿Quién hace el recorrido?'],
+    ['entrarAyuda', 'Ayuda al entrar', 'Tocá tu perfil, o si no sale en este cel, entrá con tu ID.'],
+    ['titNumero', 'Título del número', 'Número de locker'],
+    ['titEstado', 'Título de estados', 'Estado'],
+    ['ayudaEstado', 'Ayuda de estados', 'Podés marcar más de uno.'],
+    ['titFotos', 'Título de fotos', 'Fotos'],
+    ['notaPh', 'Cajita de la nota', 'Nota del locker (opcional)'],
+    ['btnGuardar', 'Botón de guardar', 'Guardar locker'],
+    ['ayudaGrid', 'Ayuda de los cuadritos', 'Tocá un locker para anotarlo. Los de color ya están anotados.'],
+    ['btnTerminar', 'Botón de terminar', 'Terminar recorrido'],
+    ['titObs', 'Título de observaciones', 'Observaciones para el siguiente turno'],
+    ['obsPh', 'Ejemplo de observaciones', 'Ej: El 245 se reportó a supervisión...'],
+    ['btnFinalizar', 'Botón final', 'Terminar y subir']
+  ];
+  let estAbierto = -1;
   const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const TIPOS = { texto: 'Texto', si_no: 'Sí / No', opciones: 'Opciones' };
   const $ = (id) => document.getElementById(id);
@@ -248,7 +293,9 @@ textarea.campo{resize:vertical;min-height:70px}
     const t = lista(c.turnos);
     if (t.length) n.turnos = t.map((x) => ({ nombre: String(x.nombre || '').slice(0, 10), parte: String(x.parte || '').slice(0, 20), inicio: Math.max(0, Math.min(23, Number(x.inicio) || 0)) }));
     const e = lista(c.estados);
-    if (e.length) n.estados = e.map((x) => ({ c: String(x.c || '').toUpperCase().slice(0, 4), n: String(x.n || '').slice(0, 30) })).filter((x) => x.n);
+    if (e.length) n.estados = e.map((x, i) => ({ c: String(x.c || '').toUpperCase().slice(0, 4), n: String(x.n || '').slice(0, 30), col: Number.isInteger(x.col) && x.col >= 0 && x.col <= 9 ? x.col : i % 9, foto: !!x.foto, nota: !!x.nota, areas: lista(x.areas).map(String) })).filter((x) => x.n);
+    n.textos = {};
+    if (c.textos && typeof c.textos === 'object') TEXTOS.forEach(([k]) => { if (typeof c.textos[k] === 'string' && c.textos[k].trim()) n.textos[k] = c.textos[k].slice(0, 120); });
     const ar = lista(c.areas).filter((x) => x && x.id && x.nombre);
     if (ar.length) n.areas = ar.map((x) => ({ id: String(x.id), nombre: String(x.nombre).slice(0, 30), tipo: x.tipo === 'cuadros' ? 'cuadros' : 'libre', desde: Number(x.desde) || 1, hasta: Number(x.hasta) || 0, quitar: lista(x.quitar).map(String), agregar: lista(x.agregar).map(String) }));
     if (typeof c.msClientId === 'string') n.msClientId = c.msClientId;
@@ -319,7 +366,7 @@ textarea.campo{resize:vertical;min-height:70px}
   }
 
   function estado(t, clase) { $('estado').textContent = t; $('estado').className = clase || ''; }
-  function marcar() { cambios = true; estado('Hay cambios sin guardar', 'mal'); }
+  function marcar() { cambios = true; estado('Hay cambios sin guardar', 'mal'); resumenes(); }
 
   function horaTexto(h) { const ap = h < 12 ? 'AM' : 'PM'; const x = h % 12 === 0 ? 12 : h % 12; return `${x} ${ap}`; }
 
@@ -338,17 +385,50 @@ textarea.campo{resize:vertical;min-height:70px}
     pintarEstados();
     pintarCampos();
     pintarAreasAdm();
+    pintarTextos();
+    resumenes();
   }
 
+  function areasTexto(e) {
+    if (!e.areas || !e.areas.length) return '';
+    const n = e.areas.map((id) => (cfg.areas.find((a) => a.id === id) || {}).nombre).filter(Boolean);
+    return n.length ? n.join(', ') : '';
+  }
   function pintarEstados() {
-    $('estados').innerHTML = cfg.estados.length ? cfg.estados.map((e, i) => `<div class="est">
-      <input class="campo cod" data-e="${i}" data-k="c" value="${esc(e.c)}" maxlength="4" placeholder="–">
-      <input class="campo" data-e="${i}" data-k="n" value="${esc(e.n)}" maxlength="30">
-      <button class="mini" type="button" data-sub="${i}" aria-label="Subir">↑</button>
-      <button class="mini" type="button" data-baj="${i}" aria-label="Bajar">↓</button>
-      <button class="mini rojo" type="button" data-qe="${i}" aria-label="Quitar">✕</button>
-    </div>`).join('') : '<div class="vacio">Sin estados</div>';
+    $('estados').innerHTML = cfg.estados.length ? cfg.estados.map((e, i) => {
+      const [bg, bd] = COLORES[e.col] || COLORES[9];
+      const tags = [e.foto ? '📷' : '', e.nota ? '📝' : '', e.areas.length ? '📍' : ''].join('');
+      const fila = `<div class="est-f ${estAbierto === i ? 'abierto' : ''}" data-abrir-e="${i}"><span class="pt" style="background:${bg};border-color:${bd}"></span><span class="cd">${esc(e.c || '–')}</span><span class="nm">${esc(e.n || '(sin nombre)')}</span><span class="tg">${tags}</span></div>`;
+      if (estAbierto !== i) return fila;
+      return fila + `<div class="est-ed">
+        <div class="fila"><input class="campo cod" data-e="${i}" data-k="c" value="${esc(e.c)}" maxlength="4" placeholder="Cód." style="width:76px;flex:none;text-transform:uppercase;font-weight:800"><input class="campo" data-e="${i}" data-k="n" value="${esc(e.n)}" maxlength="30" placeholder="Nombre"></div>
+        <div class="lbl">Color</div>
+        <div class="colores">${COLORES.map(([b, d], j) => `<button type="button" class="${e.col === j ? 'on' : ''}" style="background:${b};box-shadow:inset 0 0 0 2px ${d}" data-col="${i}:${j}" aria-label="${NOMBRES_COLOR[j]}"></button>`).join('')}</div>
+        <div class="lbl">Pide</div>
+        <div class="marcas"><label><input type="checkbox" data-e="${i}" data-k="foto" ${e.foto ? 'checked' : ''}> 📷 Foto obligatoria</label><label><input type="checkbox" data-e="${i}" data-k="nota" ${e.nota ? 'checked' : ''}> 📝 Nota obligatoria</label></div>
+        <div class="lbl">Sale en</div>
+        <div class="marcas">${cfg.areas.map((a) => `<label><input type="checkbox" data-e="${i}" data-area="${esc(a.id)}" ${!e.areas.length || e.areas.includes(a.id) ? 'checked' : ''}> ${esc(a.nombre || 'Área')}</label>`).join('')}</div>
+        <div class="acc"><button class="mini" type="button" data-sub="${i}">↑ Subir</button><button class="mini" type="button" data-baj="${i}">↓ Bajar</button><span style="flex:1"></span><button class="mini rojo" type="button" data-qe="${i}">Quitar</button></div>
+      </div>`;
+    }).join('') : '<div class="vacio">Sin estados</div>';
     $('prev-estados').innerHTML = cfg.estados.map((e) => `<span>${e.c ? `<b>${esc(e.c)}</b>` : ''}${esc(e.n)}</span>`).join('');
+    resumenes();
+  }
+  function pintarTextos() {
+    $('textos').innerHTML = TEXTOS.map(([k, nombre, def]) => `<label class="txt"><span>${esc(nombre)}</span><input class="campo" data-tx="${k}" value="${esc(cfg.textos[k] || '')}" placeholder="${esc(def)}" maxlength="120"></label>`).join('');
+  }
+  function resumenes() {
+    if (!cfg) return;
+    const r = {
+      anuncio: cfg.anuncio.trim() ? 'Activo' : 'Sin anuncio',
+      turnos: cfg.turnos.map((t) => t.nombre).join(' · '),
+      estados: `${cfg.estados.length} estados`,
+      areas: cfg.areas.map((a) => a.nombre).filter(Boolean).join(' · '),
+      textos: Object.values(cfg.textos).filter((x) => x && x.trim()).length ? `${Object.values(cfg.textos).filter((x) => x && x.trim()).length} cambiados` : 'Normales',
+      campos: cfg.campos.length ? `${cfg.campos.length} campos` : 'Ninguno',
+      onedrive: cfg.msClientId ? 'Configurado' : 'Sin configurar'
+    };
+    Object.keys(r).forEach((k) => { const el = $('sr-' + k); if (el) el.textContent = r[k]; });
   }
 
   function pintarAreasAdm() {
@@ -391,7 +471,22 @@ textarea.campo{resize:vertical;min-height:70px}
     if (el.id === 'ms-tenant') { $('ms-dir').classList.toggle('hidden', el.value !== 'otro'); cfg.msTenant = el.value === 'otro' ? $('ms-dir').value.trim() : el.value; marcar(); return; }
     if (el.id === 'ms-dir') { cfg.msTenant = el.value.trim(); marcar(); return; }
     if (el.dataset.t != null) { const t = cfg.turnos[Number(el.dataset.t)]; t[el.dataset.k] = el.dataset.k === 'inicio' ? Number(el.value) : el.value; marcar(); return; }
-    if (el.dataset.e != null) { const x = cfg.estados[Number(el.dataset.e)]; x[el.dataset.k] = el.dataset.k === 'c' ? el.value.toUpperCase() : el.value; $('prev-estados').innerHTML = cfg.estados.map((s) => `<span>${s.c ? `<b>${esc(s.c)}</b>` : ''}${esc(s.n)}</span>`).join(''); marcar(); return; }
+    if (el.dataset.tx) { cfg.textos[el.dataset.tx] = el.value; resumenes(); marcar(); return; }
+    if (el.dataset.e != null && el.dataset.area) {
+      const x = cfg.estados[Number(el.dataset.e)];
+      const marcadas = Array.from(el.closest('.marcas').querySelectorAll('[data-area]')).filter((c) => c.checked).map((c) => c.dataset.area);
+      if (!marcadas.length) { el.checked = true; estado('El estado tiene que salir al menos en un área', 'mal'); return; }
+      x.areas = marcadas.length === cfg.areas.length ? [] : marcadas;
+      const f = $('estados').querySelector(`[data-abrir-e="${el.dataset.e}"] .tg`); if (f) f.textContent = [x.foto ? '📷' : '', x.nota ? '📝' : '', x.areas.length ? '📍' : ''].join('');
+      marcar(); return;
+    }
+    if (el.dataset.e != null) {
+      const x = cfg.estados[Number(el.dataset.e)]; const k = el.dataset.k;
+      if (k === 'foto' || k === 'nota') x[k] = el.checked; else x[k] = k === 'c' ? el.value.toUpperCase() : el.value;
+      const f = $('estados').querySelector(`[data-abrir-e="${el.dataset.e}"]`);
+      if (f) { f.querySelector('.cd').textContent = x.c || '–'; f.querySelector('.nm').textContent = x.n || '(sin nombre)'; f.querySelector('.tg').textContent = [x.foto ? '📷' : '', x.nota ? '📝' : '', x.areas.length ? '📍' : ''].join(''); }
+      $('prev-estados').innerHTML = cfg.estados.map((s) => `<span>${s.c ? `<b>${esc(s.c)}</b>` : ''}${esc(s.n)}</span>`).join(''); marcar(); return;
+    }
     if (el.dataset.ar != null) {
       const a = cfg.areas[Number(el.dataset.ar)];
       const k = el.dataset.k;
@@ -417,10 +512,14 @@ textarea.campo{resize:vertical;min-height:70px}
 
   document.addEventListener('click', (e) => {
     const t = e.target;
-    const mover = (i, d) => { const j = i + d; if (j < 0 || j >= cfg.estados.length) return; [cfg.estados[i], cfg.estados[j]] = [cfg.estados[j], cfg.estados[i]]; pintarEstados(); marcar(); };
+    const mover = (i, d) => { const j = i + d; if (j < 0 || j >= cfg.estados.length) return; [cfg.estados[i], cfg.estados[j]] = [cfg.estados[j], cfg.estados[i]]; estAbierto = j; pintarEstados(); marcar(); };
+    const ab = t.closest('[data-abrir-e]');
+    if (ab) { const i = Number(ab.dataset.abrirE); estAbierto = estAbierto === i ? -1 : i; pintarEstados(); return; }
+    const col = t.closest('[data-col]');
+    if (col) { const [i, j] = col.dataset.col.split(':').map(Number); cfg.estados[i].col = j; pintarEstados(); marcar(); return; }
     if (t.dataset.sub != null) return mover(Number(t.dataset.sub), -1);
     if (t.dataset.baj != null) return mover(Number(t.dataset.baj), 1);
-    if (t.dataset.qe != null) { if (cfg.estados.length <= 1) { estado('Tiene que quedar al menos un estado', 'mal'); return; } cfg.estados.splice(Number(t.dataset.qe), 1); pintarEstados(); marcar(); return; }
+    if (t.dataset.qe != null) { if (cfg.estados.length <= 1) { estado('Tiene que quedar al menos un estado', 'mal'); return; } if (!confirm(`¿Quitar el estado ${cfg.estados[Number(t.dataset.qe)].n}?`)) return; cfg.estados.splice(Number(t.dataset.qe), 1); estAbierto = -1; pintarEstados(); marcar(); return; }
     if (t.dataset.qar != null) {
       const a = cfg.areas[Number(t.dataset.qar)];
       if (!confirm(`¿Quitar el área ${a.nombre}? Lo que ya se anotó ahí no se borra.`)) return;
@@ -435,7 +534,8 @@ textarea.campo{resize:vertical;min-height:70px}
     if (!n) { estado('Escribí el nombre del estado', 'mal'); return; }
     if (cfg.estados.some((x) => x.n.toLowerCase() === n.toLowerCase())) { estado('Ese estado ya existe', 'mal'); return; }
     if (c && cfg.estados.some((x) => x.c === c)) { estado(`El código ${c} ya lo usa otro estado`, 'mal'); return; }
-    cfg.estados.push({ c, n });
+    cfg.estados.push({ c, n, col: cfg.estados.length % 9, foto: false, nota: false, areas: [] });
+    estAbierto = cfg.estados.length - 1;
     $('nuevo-est').value = ''; $('nuevo-cod').value = '';
     pintarEstados(); marcar();
   };
@@ -471,7 +571,8 @@ textarea.campo{resize:vertical;min-height:70px}
       ts: { '.sv': 'timestamp' },
       anuncio: cfg.anuncio.trim(),
       turnos: cfg.turnos.map((t) => ({ nombre: t.nombre.trim(), parte: t.parte.trim(), inicio: t.inicio })),
-      estados: cfg.estados.map((e) => ({ c: e.c.trim(), n: e.n.trim() })),
+      estados: cfg.estados.map((e) => ({ c: e.c.trim(), n: e.n.trim(), col: e.col, foto: e.foto || null, nota: e.nota || null, areas: e.areas.length ? e.areas : null })),
+      textos: Object.fromEntries(TEXTOS.map(([k]) => [k, (cfg.textos[k] || '').trim() || null])),
       campos: cfg.campos.map((c) => ({ nombre: c.nombre.trim(), tipo: c.tipo, opciones: c.tipo === 'opciones' ? c.opciones : [], obligatorio: c.obligatorio })),
       areas: cfg.areas.map((a) => ({ id: a.id, nombre: a.nombre.trim(), tipo: a.tipo, desde: a.desde, hasta: a.hasta, quitar: a.quitar.length ? a.quitar : null, agregar: a.agregar.length ? a.agregar : null })),
       msClientId: cfg.msClientId,
